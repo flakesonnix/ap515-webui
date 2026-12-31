@@ -25,7 +25,7 @@
 #   curl -fsS http://127.0.0.1:8915/healthz
 
 # ---- builder ----
-FROM golang:1.24-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 ARG VERSION
 
