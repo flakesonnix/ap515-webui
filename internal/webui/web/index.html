@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ap515-webui · Aruba AP515</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-box">
+      <a class="brand" href="#/dashboard">ap515<span class="dim">-webui</span></a>
+      <span class="sub">Aruba AP515 · 10.8.0.141</span>
+    </div>
+    <div class="header-actions">
+      <span id="status-pill" class="status-pill">…</span>
+      <span id="mock-badge" class="badge-mock" hidden>MOCK</span>
+      <button type="button" id="token-btn" class="btn-ghost">Token</button>
+    </div>
+  </header>
+
+  <nav aria-label="Hauptansicht">
+    <a href="#/dashboard" data-route="dashboard">Übersicht</a>
+    <a href="#/clients" data-route="clients">Clients</a>
+    <a href="#/config" data-route="config">Konfiguration</a>
+    <a href="#/apply" data-route="apply">Anwenden</a>
+    <a href="#/history" data-route="history">Verlauf</a>
+    <a href="#/raw" data-route="raw">Rohbefehle</a>
+  </nav>
+
+  <main>
+    <noscript>
+      <p>JavaScript ist erforderlich, um ap515-webui zu verwenden. Bitte aktiviere JavaScript in deinem Browser.</p>
+    </noscript>
+
+    <section class="view" id="view-dashboard" data-view="dashboard">
+      <h2>Übersicht</h2>
+      <div id="cards" class="cards"></div>
+      <div id="drift-box" class="drift-box">
+        <h3>Drift</h3>
+        <div id="drift-list"></div>
+      </div>
+      <h3>Netzwerke (live vom AP)</h3>
+      <div id="network-table"></div>
+      <h3>Soll-Konfiguration</h3>
+      <div id="desired-summary"></div>
+      <details>
+        <summary>show network (roh)</summary>
+        <pre id="show-network-raw"></pre>
+      </details>
+    </section>
+
+    <section class="view" id="view-clients" data-view="clients" hidden>
+      <h2>Clients</h2>
+      <div id="clients-table"></div>
+      <details>
+        <summary>Rohtext</summary>
+        <pre id="clients-raw"></pre>
+      </details>
+      <button type="button" id="btn-refresh-clients" class="btn">Clients neu laden</button>
+    </section>
+
+    <section class="view" id="view-config" data-view="config" hidden>
+      <h2>Konfiguration</h2>
+      <form>
+        <fieldset>
+          <legend>Radius-Server</legend>
+          <div id="radius-form"></div>
+        </fieldset>
+        <fieldset>
+          <legend>SSID-Profile</legend>
+          <div id="ssid-list"></div>
+          <button type="button" id="ssid-add-btn" class="btn">SSID hinzufügen</button>
+        </fieldset>
+        <fieldset>
+          <legend>Funk (ARM)</legend>
+          <div id="radio-form"></div>
+        </fieldset>
+        <div class="config-actions">
+          <button type="button" id="btn-save-config" class="btn-primary">Speichern</button>
+          <span id="config-msg" class="msg"></span>
+        </div>
+      </form>
+      <h3>CLI-Vorschau (Platzhalter, keine Secrets)</h3>
+      <pre id="preview" class="preview"></pre>
+    </section>
+
+    <section class="view" id="view-apply" data-view="apply" hidden>
+      <h2>Anwenden</h2>
+      <p class="hint">Rendert die CLI, ersetzt Secrets serverseitig aus der Umgebung (Env), pusht per swarm.cgi und verifiziert die ESSIDs.</p>
+      <div id="apply-summary"></div>
+      <button type="button" id="btn-apply-open" class="btn-primary">Jetzt anwenden…</button>
+      <div id="apply-result" class="msg-box"></div>
+      <div id="apply-modal" class="modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true">
+          <p id="apply-modal-text"></p>
+          <button type="button" id="btn-apply-cancel">Abbrechen</button>
+          <button type="button" id="btn-apply-confirm" class="btn-danger">Wirklich anwenden</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-history" data-view="history" hidden>
+      <h2>Verlauf</h2>
+      <button type="button" id="btn-refresh-history" class="btn">Neu laden</button>
+      <div id="history-table"></div>
+    </section>
+
+    <section class="view" id="view-raw" data-view="raw" hidden>
+      <h2>Rohbefehle</h2>
+      <label>
+        Befehl
+        <select id="raw-cmd">
+          <option value="show network">show network</option>
+          <option value="show running-config">show running-config</option>
+          <option value="show version">show version</option>
+          <option value="show clients list">show clients list</option>
+        </select>
+      </label>
+      <button type="button" id="btn-raw-run" class="btn">Ausführen</button>
+      <pre id="raw-out" class="raw-out">(noch keine Ausgabe)</pre>
+    </section>
+  </main>
+
+  <footer>ap515-webui · deklarativ wie lucy.services.ap515 (Nix) · Secrets bleiben serverseitig</footer>
+</body>
+</html>
