@@ -1,0 +1,25 @@
+show network
+
+Network Configuration
+---------------------
+ESSID: nix2twink
+  Network: 192.168.10.0/24
+  AP Name: ap515-lab
+  Regulatory Domain: US
+  Clients: 3
+  Channel: 6 (2.4 GHz)
+  Tx Power: 18 dBm
+
+ESSID: "AP-solut Vodka"
+  Network: 192.168.20.0/24
+  AP Name: ap515-office
+  Regulatory Domain: DE
+  Clients: 0
+  Channel: 36 (5 GHz)
+  Tx Power: 15 dBm
+
+Network Summary
+---------------
+  Total Networks: 2
+  Total Clients: 3
+  AP Uptime: 12 days, 04:17:33

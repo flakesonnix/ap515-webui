@@ -1,0 +1,47 @@
+! Aruba Instant AP515 show running-config excerpt
+timezone Asia/Tokyo
+ntp-server 10.8.0.37
+wlan auth-server "nix2twink-radius"
+ ip 10.8.0.37
+ no radsec
+ port 1812
+ acctport 1813
+ timeout 5
+ retry-count 3
+ key <redacted>
+ exit
+wlan ssid-profile "nix2twink"
+ essid nix2twink
+ enable
+ type employee
+ opmode wpa2-aes
+ auth-server "nix2twink-radius"
+ rf-band all
+ dot11k
+ dot11v
+ no dot11r
+ exit
+wlan ssid-profile "AP-solut Vodka"
+ essid "AP-solut Vodka"
+ enable
+ type employee
+ opmode wpa2-psk-aes
+ wpa-passphrase "<redacted>"
+ rf-band all
+ dot11k
+ dot11v
+ no dot11r
+ exit
+arm
+ no g-channels
+ no a-channels
+ band-steering-mode prefer-higher-band
+ min-tx-power 9
+ max-tx-power 127
+ air-time-fairness default-access
+ client-aware
+ scanning
+ wide-bands 5ghz
+ 80mhz-support
+ no 160mhz-support
+ exit
