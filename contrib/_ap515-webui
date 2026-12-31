@@ -1,0 +1,21 @@
+#compdef ap515-webui
+# Zsh completion for ap515-webui.
+#
+# Install: copy this file to a directory in $fpath (e.g. ~/.zsh/completions/_ap515-webui),
+# make sure that directory is in $fpath before running compinit, e.g.:
+#   fpath=(~/.zsh/completions $fpath)
+#   autoload -Uz compinit && compinit
+# Or load it directly with: autoload -Uz _ap515-webui
+#
+# Value-taking flags accept both -flag=value and -flag value forms via _arguments.
+
+_arguments \
+  '-listen=[address to listen on]:address:_default' \
+  '-ap-url=[access point URL]:URL:_default' \
+  '-ap-user=[access point username]:username:_default' \
+  '-state-dir=[state directory]:directory:_files' \
+  '-token=[authentication token]:token:_default' \
+  '-timeout=[timeout duration]:duration:_default' \
+  '-mock[use mock access point]' \
+  '-once[run once and exit]' \
+  '-version[print version and exit]'

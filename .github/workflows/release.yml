@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux/amd64
+            goos: linux
+            goarch: amd64
+          - target: linux/arm64
+            goos: linux
+            goarch: arm64
+          - target: darwin/amd64
+            goos: darwin
+            goarch: amd64
+          - target: darwin/arm64
+            goos: darwin
+            goarch: arm64
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Verify Version variable
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "Tag version: $VERSION"
+          grep -Eq 'var Version[[:space:]]*=' internal/server/server.go
+          default_version=$(grep -oE 'var Version = "[^"]+"' internal/server/server.go | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "Default Version in internal/server: $default_version"
+          echo "Release version $VERSION will be injected via -ldflags."
+
+      - name: Build binary
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/flakesonnix/ap515-webui/internal/server.Version=$VERSION" -o dist/ap515-webui_${GOOS}_${GOARCH} ./cmd/ap515-webui
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ap515-webui_${{ matrix.goos }}_${{ matrix.goarch }}
+          path: dist/ap515-webui_${{ matrix.goos }}_${{ matrix.goarch }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Download binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v version="$VERSION" '
+            $0 ~ "^## \\[" version "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ] || ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for version $VERSION"
+            exit 1
+          fi
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum ap515-webui_linux_amd64 ap515-webui_linux_arm64 ap515-webui_darwin_amd64 ap515-webui_darwin_arm64 > checksums.txt
+          cat checksums.txt
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body_path: release-notes.md

@@ -1,0 +1,44 @@
+# ap515-webui — custom WebUI for Aruba AP515
+#
+# Install:
+#   Adjust ExecStart below to the nix store path from `nix build`
+#   result, or install the binary as /usr/local/bin/ap515-webui.
+#
+#   cp contrib/ap515-webui.service /etc/systemd/system/ap515-webui.service
+#   cp examples/ap515-webui.env.example /etc/ap515-webui.env
+#   chmod 0600 /etc/ap515-webui.env
+#   systemctl daemon-reload
+#   systemctl enable --now ap515-webui
+#
+# Default listen is 127.0.0.1:8915 (from env).
+# Put Caddy + ldap-guard in front (see contrib/Caddyfile.example);
+# do not bind LAN directly.
+
+[Unit]
+Description=ap515-webui — custom WebUI for Aruba AP515
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=-/etc/ap515-webui.env
+Environment=AP515_STATE_DIR=%S/ap515-webui
+StateDirectory=ap515-webui
+ExecStart=/usr/local/bin/ap515-webui
+Restart=on-failure
+RestartSec=2
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+# AP management only — adjust
+IPAddressAllow=10.8.0.141/32
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

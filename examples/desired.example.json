@@ -1,0 +1,48 @@
+{
+  "radiusServer": {
+    "name": "nix2twink-radius",
+    "host": "10.8.0.37",
+    "port": 1812,
+    "acctPort": 1813,
+    "timeout": 5,
+    "retryCount": 3
+  },
+  "ssids": [
+    {
+      "profile": "nix2twink",
+      "essid": "nix2twink",
+      "enable": true,
+      "type": "enterprise",
+      "authServer": "nix2twink-radius",
+      "rfBand": "all",
+      "dot11k": true,
+      "dot11v": true,
+      "dot11r": false,
+      "mdid": 1
+    },
+    {
+      "profile": "AP-solut Vodka",
+      "essid": "AP-solut Vodka",
+      "enable": true,
+      "type": "encrypted",
+      "rfBand": "all",
+      "dot11k": true,
+      "dot11v": true,
+      "dot11r": false,
+      "mdid": 1
+    }
+  ],
+  "radio": {
+    "wideBands": [
+      "5ghz"
+    ],
+    "support80mhz": true,
+    "support160mhz": false,
+    "bandSteering": "prefer-higher-band",
+    "airTimeFairness": "default-access",
+    "minTxPower": 9,
+    "maxTxPower": 127,
+    "clientAware": true,
+    "scanning": true
+  }
+}

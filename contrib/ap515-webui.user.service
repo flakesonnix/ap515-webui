@@ -1,0 +1,46 @@
+# ap515-webui -- systemd user service (user instance)
+# Custom WebUI for Aruba AP515
+#
+# Install:
+#   mkdir -p ~/.config/ap515-webui ~/.config/systemd/user
+#   cp contrib/ap515-webui.user.service ~/.config/systemd/user/ap515-webui.service
+#   # create/edit ~/.config/ap515-webui/env as needed (optional; EnvironmentFile is "-" = ignored if missing)
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now ap515-webui
+#   journalctl --user -u ap515-webui -f
+#
+# Optional, for boot persistence without an interactive login:
+#   loginctl enable-linger "$USER"
+#
+# Notes:
+#   - State is stored under ${AP515_STATE_DIR} (%S/ap515-webui, typically ~/.local/state/ap515-webui).
+#   - Secrets belong in ~/.config/ap515-webui/env (mode 0600), not in this unit.
+
+[Unit]
+Description=ap515-webui (user instance) — custom WebUI for Aruba AP515
+After=default.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/ap515-webui/env
+Environment=AP515_STATE_DIR=%S/ap515-webui
+StateDirectory=ap515-webui
+ExecStart=%h/.nix-profile/bin/ap515-webui
+# Alternative ExecStart paths -- adjust to how you built/installed the binary:
+# ExecStart=/path/to/result/bin/ap515-webui
+# ExecStart=%h/bin/ap515-webui
+# ExecStart=%h/go/bin/ap515-webui
+Restart=on-failure
+RestartSec=2
+UMask=0077
+
+# Light hardening only (optional -- uncomment and verify the binary still starts;
+# ProtectSystem=strict can work in user units, but Strict paths/PrivateUsers
+# etc. may need adjustment for your ExecStart location):
+#ProtectSystem=strict
+#ProtectHome=read-only
+#PrivateTmp=yes
+#NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

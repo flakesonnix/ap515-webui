@@ -1,0 +1,33 @@
+# GitHub Actions (.github/workflows/ci.yml) is primary; this is the self-hosted alternative.
+when:
+  - push
+  - pull_request
+  - manual
+
+steps:
+  check:
+    image: golang:1.24
+    commands:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+      - go test ./...
+
+  js-check:
+    image: node:20-alpine
+    commands:
+      - for f in internal/webui/web/js/*.js; do node --check "$f"; done
+
+  smoke:
+    image: golang:1.24
+    commands:
+      - go build -o ap515-webui ./cmd/ap515-webui && AP515_BIN=./ap515-webui ./scripts/smoke.sh
+
+  # nix-build: may be slow, keep
+  nix-build:
+    image: nixos/nix
+    environment:
+      NIX_CONFIG: experimental-features = nix-command flakes
+    settings:
+      experimental-features: nix-command flakes
+    commands:
+      - nix build .#default && ./result/bin/ap515-webui -version

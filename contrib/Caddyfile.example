@@ -1,0 +1,85 @@
+# ap515-webui — Caddy reverse-proxy example
+#
+# ap515-webui binds loopback 127.0.0.1:8915 by default; it does not terminate
+# TLS itself. This vhost terminates TLS in Caddy and proxies to that loopback
+# address, and (recommended) puts LDAP auth in front via ldap-guard
+# `forward_auth`, like homelab netwatch.
+#
+# Adapt domain/certs to your environment: replace ap515.home.arpa, and for
+# internal names configure Caddy TLS explicitly, e.g. `tls internal` or
+# `tls /path/to/cert.pem /path/to/key.pem` in the ap515.home.arpa block.
+# Public names can use Caddy automatic HTTPS.
+#
+# SSE: Server-Sent Events (GET /api/events) works through Caddy, but it is a
+# long-lived stream. The dedicated `handle /api/events` blocks below set
+# `flush_interval -1` on their reverse_proxy so events are flushed immediately
+# instead of being buffered by Caddy's default flush interval.
+#
+# Copy the variant you want into your Caddyfile (or an imported snippet file)
+# and remove its leading comments if needed.
+
+# ============================================================================
+# Variant 1: Plain (LAN/Tailscale trust)
+# ============================================================================
+# No authentication in Caddy. Only use this on a trusted LAN or a
+# Tailscale-only vhost, where network access itself is the trust boundary.
+
+# Redirect plain HTTP to HTTPS for the same host/path/query.
+http://ap515.home.arpa {
+    redir https://ap515.home.arpa{uri} permanent
+}
+
+ap515.home.arpa {
+    # SSE endpoint: long-lived stream, must not be buffered.
+    handle /api/events {
+        reverse_proxy 127.0.0.1:8915 {
+            flush_interval -1
+        }
+    }
+
+    # Everything else (UI, static assets, /api/*, /healthz).
+    handle {
+        reverse_proxy 127.0.0.1:8915
+    }
+}
+
+# ============================================================================
+# Variant 2: LDAP guard (recommended, commented out)
+# ============================================================================
+# Guard the whole vhost with homelab ldap-guard via Caddy `forward_auth`,
+# following the homelab netwatch pattern in modules/nixos/netwatch.nix
+# in the homelab repo. Uncommenting this block replaces Variant 1.
+#
+# `guard.home.arpa:9091/auth` is a generic placeholder: adapt host, port and
+# URI (here guard.home.arpa:9091 with uri /auth) to your homelab ldap-guard
+# service, including any copy_headers it expects.
+#
+# Homelab guards the whole vhost, so static assets and /healthz sit behind
+# auth too. Alternative (not the homelab default): guard only /api/* by
+# moving the `forward_auth` directive inside a `handle /api/* { ... }` block
+# and leaving static assets and /healthz in unguarded handles. Keep the
+# /api/events SSE handling (`flush_interval -1`) in whichever handle proxies it.
+
+# ap515.home.arpa {
+#     # Whole-vhost LDAP auth gate (homelab netwatch pattern).
+#     forward_auth guard.home.arpa:9091 {
+#         uri /auth
+#         # copy_headers Remote-User X-User   # adapt to your ldap-guard headers
+#     }
+#
+#     # SSE endpoint: long-lived stream, must not be buffered.
+#     handle /api/events {
+#         reverse_proxy 127.0.0.1:8915 {
+#             flush_interval -1
+#         }
+#     }
+#
+#     # Everything else (UI, static assets, /api/*, /healthz), behind auth.
+#     handle {
+#         reverse_proxy 127.0.0.1:8915
+#     }
+# }
+#
+# http://ap515.home.arpa {
+#     redir https://ap515.home.arpa{uri} permanent
+# }
