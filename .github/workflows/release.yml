@@ -56,7 +56,7 @@ jobs:
           CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/flakesonnix/ap515-webui/internal/server.Version=$VERSION" -o dist/ap515-webui_${GOOS}_${GOARCH} ./cmd/ap515-webui
 
       - name: Upload binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ap515-webui_${{ matrix.goos }}_${{ matrix.goarch }}
           path: dist/ap515-webui_${{ matrix.goos }}_${{ matrix.goarch }}
