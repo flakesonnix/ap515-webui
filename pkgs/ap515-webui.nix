@@ -1,11 +1,14 @@
-{ lib, stdenv, go }:
-
+{
+  lib,
+  stdenv,
+  go,
+}:
 stdenv.mkDerivation (finalAttrs: {
   pname = "ap515-webui";
   version = "0.1.0";
   src = ./..;
 
-  nativeBuildInputs = [ go ];
+  nativeBuildInputs = [go];
 
   # Deliberately uses stdenv + the Go toolchain instead of buildGoModule:
   # this project is pure Go standard library with zero module dependencies,
